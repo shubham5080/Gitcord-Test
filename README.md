@@ -12,9 +12,7 @@
 <!-- Organization Name -->
 <div align="center">
 
-[![Static Badge](https://img.shields.io/badge/aossie.org/TODO-228B22?style=for-the-badge&labelColor=FFC517)](https://TODO.aossie.org/)
-
-<!-- Correct deployed url to be added -->
+[![Static Badge](https://img.shields.io/badge/aossie.org-228B22?style=for-the-badge&labelColor=FFC517)](https://aossie.org/)
 
 </div>
 
@@ -48,202 +46,129 @@
 ---
 
 <div align="center">
-<h1>TODO: Project Name</h1>
+<h1>Gitcord — GitHub × Discord Bot</h1>
 </div>
 
-[TODO](https://TODO.stability.nexus/) is a ... TODO: Project Description.
+**Gitcord** is an open-source Discord bot that bridges GitHub and Discord for open-source organizations. It lets contributors link their GitHub identity to Discord, receive real-time notifications for GitHub events, and manage social profiles — all from within Discord.
+
+Built under [AOSSIE](https://aossie.org/) as part of **Google Summer of Code 2026**.
 
 ---
 
 ## 🚀 Features
 
-TODO: List your main features here:
-
-- **Feature 1**: Description
-- **Feature 2**: Description
-- **Feature 3**: Description
-- **Feature 4**: Description
+- **GitHub Identity Linking**: Contributors verify their GitHub account via Discord using a bio-based verification flow (`/link` + `/verify-link`)
+- **Real-time Notifications**: Get Discord DMs for PR merges, PR closes, PR reopens, issue reopens, and review comments
+- **Social Profile Linking**: Link your X (Twitter) and LinkedIn profiles from Discord (`/profile set x`, `/profile set linkedin`)
+- **Contributor Status**: View your GitHub link status, contributions, and social profiles with `/status`
+- **Mentor Tooling**: CLI commands for mentors to list and manage verified contributor identities
+- **CodeRabbit Integration**: Automatic reminders for pending CodeRabbit AI reviews
 
 ---
 
 ## 💻 Tech Stack
 
-TODO: Update based on your project
+### Bot
+- Python 3.11+
+- [discord.py](https://discordpy.readthedocs.io/) — Discord API wrapper
+- [PyGithub](https://pygithub.readthedocs.io/) — GitHub REST API
 
-### Frontend
-- React / Next.js / Flutter / React Native
-- TypeScript
-- TailwindCSS
+### Storage
+- SQLite (via aiosqlite) — identity links, notifications, social profiles
 
-### Backend
-- Flask / FastAPI / Node.js / Supabase
-- Database: PostgreSQL / SQLite / MongoDB
-
-### AI/ML (if applicable)
-- LangChain / LangGraph / LlamaIndex
-- Google Gemini / OpenAI / Anthropic Claude
-- Vector Database: Weaviate / Pinecone / Chroma
-- RAG / Prompt Engineering / Agent Frameworks
-
-### Blockchain (if applicable)
-- Solidity / solana / cardano / ergo Smart Contracts
-- Hardhat / Truffle / foundry
-- Web3.js / Ethers.js / Wagmi
-- OpenZeppelin / alchemy / Infura
-
----
-
-## ✅ Project Checklist
-
-TODO: Complete applicable items based on your project type
-
-- [ ] **The protocol** (if applicable):
-   - [ ] has been described and formally specified in a paper.
-   - [ ] has had its main properties mathematically proven.
-   - [ ] has been formally verified.
-- [ ] **The smart contracts** (if applicable):
-   - [ ] were thoroughly reviewed by at least two knights of The Stable Order.
-   - [ ] were deployed to: [Add deployment details]
-- [ ] **The mobile app** (if applicable):
-   - [ ] has an _About_ page containing the Stability Nexus's logo and pointing to the social media accounts of the Stability Nexus.
-   - [ ] is available for download as a release in this repo.
-   - [ ] is available in the relevant app stores.
-- [ ] **The AI/ML components** (if applicable):
-   - [ ] LLM/model selection and configuration are documented.
-   - [ ] Prompts and system instructions are version-controlled.
-   - [ ] Content safety and moderation mechanisms are implemented.
-   - [ ] API keys and rate limits are properly managed.
-
----
-
-## 🔗 Repository Links
-
-TODO: Update with your repository structure
-
-1. [Main Repository](https://github.com/AOSSIE-Org/TODO)
-2. [Frontend](https://github.com/AOSSIE-Org/TODO/tree/main/frontend) (if separate)
-3. [Backend](https://github.com/AOSSIE-Org/TODO/tree/main/backend) (if separate)
+### Infra
+- Docker + Docker Compose
+- GitHub Actions CI/CD
 
 ---
 
 ## 🏗️ Architecture Diagram
 
-TODO: Add your system architecture diagram here
-
 ```
-[Architecture Diagram Placeholder]
+Discord User
+    │
+    ▼
+Discord Bot (discord.py)
+    │
+    ├── /link, /verify-link  ──► IdentityLinkService ──► SQLite (identity_links)
+    ├── /profile set x       ──► SocialProfileService ──► SQLite (social_profiles)
+    ├── /status              ──► identity_links + social_profiles
+    │
+    ▼
+GitHub REST Adapter (GitHubRestAdapter)
+    │
+    ├── Ingest Events (PR, Issues, Reviews, Assignments)
+    ├── Notification Pass ──► NotificationEngine ──► Discord DM / Channel
+    └── CodeRabbit Reminders
 ```
-
-You can create architecture diagrams using:
-- [Draw.io](https://draw.io)
-- [Excalidraw](https://excalidraw.com)
-- [Lucidchart](https://lucidchart.com)
-- [Mermaid](https://mermaid.js.org) (for code-based diagrams)
-
-Example structure to include:
-- Frontend components
-- Backend services
-- Database architecture
-- External APIs/services
-- Data flow between components
 
 ---
 
 ## 🔄 User Flow
 
-TODO: Add user flow diagrams showing how users interact with your application
+### 1. Identity Verification
+1. Contributor runs `/link <github-username>` in Discord
+2. Bot generates a 10-character verification code
+3. Contributor pastes code in their GitHub bio or a public gist
+4. Contributor runs `/verify-link` — bot checks bio/gist, marks verified
 
-```
-[User Flow Diagram Placeholder]
-```
+### 2. Notifications
+1. Bot periodically syncs GitHub events (configurable interval)
+2. For each new event (PR merged, PR closed, issue reopened, etc.), bot looks up the verified Discord user
+3. Sends a DM or channel message based on config
 
-### Key User Journeys
-
-TODO: Document main user flows:
-
-1. **User Journey 1**: Description
-   - Step 1
-   - Step 2
-   - Step 3
-
-2. **User Journey 2**: Description
-   - Step 1
-   - Step 2
-   - Step 3
-
-3. **User Journey 3**: Description
-   - Step 1
-   - Step 2
-   - Step 3
+### 3. Social Profiles
+1. Verified contributor runs `/profile set x myhandle`
+2. Bot validates and stores the handle
+3. `/status` shows GitHub + X + LinkedIn in one place
 
 ---
 
-## �🍀 Getting Started
+## 💻 Getting Started
 
 ### Prerequisites
 
-TODO: List what developers need installed
-
-- Node.js 18+ / Python 3.9+ / Flutter SDK
-- npm / yarn / pnpm
-- [Any specific tools or accounts needed]
+- Python 3.11+
+- Discord Bot Token
+- GitHub Personal Access Token (with `repo` scope)
 
 ### Installation
-
-TODO: Provide detailed setup instructions
 
 #### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/AOSSIE-Org/TODO.git
-cd TODO
+git clone https://github.com/AOSSIE-Org/Gitcord-GithubDiscordBot.git
+cd Gitcord-GithubDiscordBot
 ```
 
 #### 2. Install Dependencies
 
 ```bash
-npm install
-# or
-yarn install
-# or
-pnpm install
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
 ```
 
-#### 3. Configure Environment Variables(.env.example)
-
-Create a `.env` file in the root directory:
-
-```env
-# Add your environment variables here
-API_KEY=your_api_key
-DATABASE_URL=your_database_url
-```
-
-#### 4. Run the Development Server
+#### 3. Configure Environment Variables
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+cp config/example.yaml config/config.yaml
+# Edit config/config.yaml with your tokens and settings
 ```
 
-#### 5. Open your Browser
+#### 4. Run the Bot
 
-Navigate to [http://localhost:3000](http://localhost:3000) to see the application.
+```bash
+ghdcbot --config config/config.yaml
+```
 
-For detailed setup instructions, please refer to our [Installation Guide](./docs/INSTALL_GUIDE.md) (if you have one).
+Or with Docker:
 
----
+```bash
+docker compose up -d
+```
 
-## 📱 App Screenshots
-
-TODO: Add screenshots showcasing your application
-
-|  |  |  |
-|---|---|---|
-| Screenshot 1 | Screenshot 2 | Screenshot 3 |
+For detailed setup instructions, see [INSTALLATION.md](./INSTALLATION.md).
 
 ---
 
@@ -257,10 +182,8 @@ Thank you for considering contributing to this project! Contributions are highly
 
 ## ✨ Maintainers
 
-TODO: Add maintainer information
-
-- [Maintainer Name](https://github.com/username)
-- [Maintainer Name](https://github.com/username)
+- [Shubham Shinde](https://github.com/shubham-shinde) — GSoC 2026 Contributor
+- [Bruno Woltzenlogel Paleo](https://github.com/brunowp) — Mentor
 
 ---
 
@@ -273,8 +196,8 @@ See the [LICENSE](LICENSE) file for details.
 
 ## 💪 Thanks To All Contributors
 
-Thanks a lot for spending your time helping TODO grow. Keep rocking 🥂
+Thanks a lot for spending your time helping Gitcord grow. Keep rocking 🥂
 
-[![Contributors](https://contrib.rocks/image?repo=AOSSIE-Org/TODO)](https://github.com/AOSSIE-Org/TODO/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=AOSSIE-Org/Gitcord-Test)](https://github.com/AOSSIE-Org/Gitcord-Test/graphs/contributors)
 
-© 2025 AOSSIE 
+© 2026 AOSSIE
